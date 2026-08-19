@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced Snake Game</title>
+<style>
+body{
+margin:0;
+background:#111;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+canvas{
+background:#000;
+display:block;
+margin:auto;
+border:3px solid #0f0;
+}
+
+button{
+padding:12px 20px;
+font-size:18px;
+margin:10px;
+border:none;
+border-radius:8px;
+background:#0f0;
+color:black;
+}
+
+.controls{
+margin-top:10px;
+}
+
+.controls button{
+width:70px;
+height:70px;
+font-size:25px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐍 Snake Game</h1>
+<h2>Score: <span id="score">0</span></h2>
+
+<button onclick="startGame()">Start Game</button>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<div class="controls">
+<br>
+<button onclick="setDir('up')">⬆</button><br>
+<button onclick="setDir('left')">⬅</button>
+<button onclick="setDir('down')">⬇</button>
+<button onclick="setDir('right')">➡</button>
+</div>
+
+<script>
+
+let canvas=document.getElementById("game");
+let ctx=canvas.getContext("2d");
+
+let grid=20;
+let snake=[{x:200,y:200}];
+let food={x:100,y:100};
+let dx=grid;
+let dy=0;
+let score=0;
+let gameLoop;
+
+function startGame(){
+snake=[{x:200,y:200}];
+dx=grid;
+dy=0;
+score=0;
+document.getElementById("score").innerText=score;
+
+if(gameLoop) clearInterval(gameLoop);
+gameLoop=setInterval(draw,120);
+}
+
+function setDir(dir){
+if(dir=="left"){dx=-grid;dy=0;}
+if(dir=="right"){dx=grid;dy=0;}
+if(dir=="up"){dx=0;dy=-grid;}
+if(dir=="down"){dx=0;dy=grid;}
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key=="ArrowLeft") setDir("left");
+if(e.key=="ArrowRight") setDir("right");
+if(e.key=="ArrowUp") setDir("up");
+if(e.key=="ArrowDown") setDir("down");
+});
+
+function draw(){
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+let head={x:snake[0].x+dx,y:snake[0].y+dy};
+
+if(head.x<0||head.y<0||head.x>=canvas.width||head.y>=canvas.height){
+alert("Game Over");
+clearInterval(gameLoop);
+return;
+}
+
+snake.unshift(head);
+
+if(head.x==food.x && head.y==food.y){
+score++;
+document.getElementById("score").innerText=score;
+food.x=Math.floor(Math.random()*20)*grid;
+food.y=Math.floor(Math.random()*20)*grid;
+}else{
+snake.pop();
+}
+
+ctx.fillStyle="red";
+ctx.fillRect(food.x,food.y,grid,grid);
+
+ctx.fillStyle="lime";
+snake.forEach(part=>{
+ctx.fillRect(part.x,part.y,grid,grid);
+});
+
+}
+
+</script>
+
+</body>
+</html>
